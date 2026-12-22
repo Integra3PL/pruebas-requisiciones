@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light" data-accent="integra">
+<head>
+  <meta charset="UTF-8" />
+<meta name="robots" content="noindex,nofollow" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Logística Integra · Recepción de Facturas DIAN · v3.2.1 Enterprise</title>
+  <link rel="icon" href="logo-integra.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+  <link rel="stylesheet" href="styles.css?v=9.5" />
+  <script>
+    // Aplica el tema guardado antes de pintar para evitar parpadeo
+    try {
+      const s = (JSON.parse(localStorage.getItem('prueba_req_db') || '{}').settings) || {};
+      const dark = s.theme === 'dark' || (s.theme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
+      document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+      document.documentElement.dataset.accent = s.accent || 'integra';
+      document.documentElement.dataset.density = s.density || 'comfortable';
+    } catch (e) {}
+  </script>
+  <style>
+    body.zen-mode #app-sidebar { display: none !important; }
+    body.zen-mode #main-content { max-width: 100% !important; }
+  </style>
+</head>
+<body class="min-h-screen">
+
+  <!-- Pantalla de inicio de sesión -->
+  <div id="login-root"></div>
+
+  <!-- Aplicación -->
+  <div id="app-root" class="hidden min-h-screen flex flex-col md:flex-row">
+    <aside id="app-sidebar" class="sidebar w-full md:w-[250px] shrink-0 flex flex-col justify-between p-3 md:py-5 md:px-3.5 md:h-screen md:max-h-screen md:sticky md:top-0 select-none overflow-hidden">
+      <div class="flex-1 min-h-0 flex flex-col">
+        <div class="logo-box mt-1 mb-6 pb-3.5 border-b border-white/[0.08] shrink-0">
+          <img src="logo-integra-sidebar.png?v=8.2" alt="Logística Integra" class="logo-img-sidebar" />
+        </div>
+
+        <div class="px-2.5 mt-1 mb-2.5 flex items-center justify-between shrink-0">
+          <p class="nav-label text-[9.5px] font-extrabold uppercase tracking-[.15em]">Recepción de facturas</p>
+        </div>
+        <nav id="nav" class="space-y-1.5 overflow-y-auto pr-0.5 flex-1 min-h-0"></nav>
+      </div>
+
+      <div class="pt-3 mt-2 border-t border-white/10 shrink-0">
+        <button id="btn-sidebar-cargar" onclick="switchTab('cargar')" class="btn-upload w-full py-2.5 px-3 rounded-xl font-extrabold text-xs flex items-center justify-center gap-2 cursor-pointer transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+          Cargar archivo DIAN
+        </button>
+        <p class="nav-label text-[8.5px] font-extrabold tracking-[.09em] uppercase text-center mt-2.5 opacity-60 whitespace-nowrap text-emerald-500 dark:text-emerald-400">v3.2.1 Enterprise</p>
+        <p class="nav-label text-[7.5px] font-medium tracking-[.04em] text-center mt-0.5 opacity-40 whitespace-nowrap">Ambiente de prueba</p>
+      </div>
+    </aside>
+
+    <div class="flex-1 min-w-0 flex flex-col">
+      <header id="topbar" class="topbar sticky top-0 z-30 px-5 md:px-8 lg:px-10 py-3 flex items-center justify-between gap-4"></header>
+      <main class="flex-1 p-4 md:p-6 lg:p-8">
+        <div id="main-content" class="max-w-[1680px] mx-auto w-full transition-all"></div>
+      </main>
+    </div>
+  </div>
+
+  <div id="modal-root"></div>
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2.5"></div>
+
+  <div id="gate" style="position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:#0f172a;font-family:sans-serif">
+    <form id="gate-form" style="background:#fff;color:#0f172a;padding:28px;border-radius:14px;width:320px;text-align:center">
+      <h1 style="font-size:17px;font-weight:700;margin:0 0 4px">Ambiente de PRUEBA</h1>
+      <p style="font-size:12px;margin:0 0 14px">Requisiciones · los datos quedan solo en este navegador</p>
+      <input id="gate-code" type="password" placeholder="Código de acceso" style="width:100%;padding:9px;border:1px solid #cbd5e1;border-radius:8px;box-sizing:border-box">
+      <button style="width:100%;margin-top:10px;padding:9px;border:0;border-radius:8px;background:#059669;color:#fff;font-weight:700;cursor:pointer">Entrar</button>
+      <p id="gate-msg" style="font-size:12px;color:#b91c1c;min-height:16px;margin:8px 0 0"></p>
+      <button type="button" id="gate-clear" style="border:0;background:none;color:#64748b;font-size:11px;text-decoration:underline;cursor:pointer">Borrar datos de prueba de este navegador</button>
+    </form>
+  </div>
+  <script src="gate.js"></script>
+</body>
+</html>
